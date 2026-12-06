@@ -1,9 +1,30 @@
 _mangatool_completion() {
-    local current="$2" candidate words path_kind
+    local current="$2" candidate words path_kind entry index
+    local -a subcommands descriptions=()
     COMPREPLY=()
 
     if (( COMP_CWORD == 1 )); then
-        words='convert crop append append-all split split-all rename completion help version --help --version'
+        _mangatool_command_descriptions
+        for entry in "${subcommands[@]}"; do
+            candidate="${entry%%:*}"
+            [[ $candidate == "$current"* ]] || continue
+            COMPREPLY+=("$candidate")
+            descriptions+=("${entry#*:}")
+        done
+
+        # Tab, !, ?, and @ complete a common prefix or list ambiguous matches.
+        # Other modes can insert an individual match, so keep bare names there.
+        case "${COMP_TYPE-}" in
+            9|33|63|64)
+                if (( ${#COMPREPLY[@]} > 1 )); then
+                    for index in "${!COMPREPLY[@]}"; do
+                        printf -v entry '%-12s -- %s' "${COMPREPLY[index]}" "${descriptions[index]}"
+                        COMPREPLY[index]="$entry"
+                    done
+                fi
+                ;;
+        esac
+        return 0
     else
         case "${COMP_WORDS[1]}:$COMP_CWORD" in
             convert:2)

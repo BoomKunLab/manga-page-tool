@@ -1,6 +1,8 @@
 _mangatool_completion() {
     if (( CURRENT == 2 )); then
-        compadd -- convert crop append append-all split split-all rename completion help version --help --version
+        local -a subcommands
+        _mangatool_command_descriptions
+        _describe 'サブコマンド' subcommands
         return
     fi
 
